@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Box, Image, Heading, Text, Flex, IconButton, useMediaQuery } from '@chakra-ui/react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowRight, faArrowLeft, faPlay } from '@fortawesome/free-solid-svg-icons';
@@ -49,15 +49,14 @@ export const Card = ({ _id, title, desc, aName, img }) => {
 
 const CardShowcase = ({ active, items, col }) => {
   const sortedItems = items.slice().sort((a, b) => a._id - b._id);
-  let [overflow, setOverflow] = useState(0);
-  let overflow_length = col;
-  let canScrollRight = overflow < sortedItems.length - overflow_length;
-  let canScrollLeft = overflow >= overflow_length;
+  const [overflow, setOverflow] = useState(0);
 
-  useEffect(() => {
-    canScrollLeft = overflow >= overflow_length;
-    canScrollRight = overflow < sortedItems.length - overflow_length;
-  }, [overflow])
+  const [isLargeScreen] = useMediaQuery('(min-width: 1200px)')
+  const [isSmallScreen] = useMediaQuery('(max-width: 500px)')
+
+  const overflow_length = isLargeScreen ? 5 : isSmallScreen ? 1 : col;
+  const canScrollLeft = overflow >= overflow_length;
+  const canScrollRight = overflow < sortedItems.length - overflow_length;
 
   const handleRightArrowClick = (event) => {
     if (canScrollRight) setOverflow(overflow + overflow_length);
@@ -66,16 +65,6 @@ const CardShowcase = ({ active, items, col }) => {
   const handleLeftArrowClick = (event) => {
     if (canScrollLeft) setOverflow(overflow - overflow_length);
   };
-
-  const [isLargeScreen] = useMediaQuery('(min-width: 1200px)')
-  const [isSmallScreen] = useMediaQuery('(max-width: 500px)')
-
-  if (isLargeScreen) {
-    overflow_length = 5;
-  }
-  if (isSmallScreen) {
-    overflow_length = 1;
-  }
 
   return (
     <Box h={'lg'} position="relative">

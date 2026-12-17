@@ -1,9 +1,4 @@
-/**
- * Nothing to explain just another boring login
- * TODO: update last_online in database upon login
- */
-
-import { useRouter } from 'next/router';
+import { useNavigate } from "react-router";
 import {
   Box,
   Heading,
@@ -12,49 +7,41 @@ import {
   Input,
   Button,
   useToast,
-  Center
-} from '@chakra-ui/react';
-import { auth } from '@/lib/firebase';
-import { useState } from 'react';
+  Center,
+} from "@chakra-ui/react";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useDocumentTitle } from "@/lib/use-document-title";
+import { useState } from "react";
 
 const Signup: React.FC = () => {
-  const router = useRouter();
-  const [email, setEmail] = useState<string>('');
-  const [uid, setUid] = useState<string>('');
-  const [password, setPassword] = useState('');
+  const navigate = useNavigate();
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const toast = useToast();
+  useDocumentTitle("Signup — Podcasts");
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     try {
-      const res = await auth.createUserWithEmailAndPassword(email, password);
+      const res = await createUserWithEmailAndPassword(auth, email, password);
 
       if (res.user?.email) {
         setEmail(res.user.email);
       }
 
       if (res.user?.uid) {
-        setUid(res.user.uid);
-        // Call the API route to create a user using the fetch API
-        // await fetch('/api/createUser', {
-        //   method: 'POST',
-        //   headers: {
-        //     'Content-Type': 'application/json'
-        //   },
-        //   body: JSON.stringify({ user: { email, uid: res.user.uid } })
-        // });
-        router.push('/');
+        navigate("/");
       }
     } catch (error) {
-      console.log('Signup error:', error);
+      console.log("Signup error:", error);
       toast({
         title: `${(error as Error).message}`,
-        status: 'error',
+        status: "error",
         isClosable: true,
       });
-      // Handle signup error
     } finally {
       setIsLoading(false);
     }
@@ -83,12 +70,12 @@ const Signup: React.FC = () => {
         <Center>
           <Button
             isLoading={isLoading}
-            aria-label='sign up'
+            aria-label="sign up"
             type="submit"
             colorScheme="gray"
             m={4}
             p={6}
-            borderRadius={'xl'}
+            borderRadius={"xl"}
           >
             Sign Up
           </Button>
